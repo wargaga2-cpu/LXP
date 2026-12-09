@@ -1,0 +1,42 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true});
+ const page=await browser.newPage({viewport:{width:1180,height:850}});
+ const shots=path.resolve(__dirname,'../evidence');
+ fs.mkdirSync(shots,{recursive:true});
+ const log=[];
+ const verify=(label,condition)=>{assert.ok(condition,label);log.push(label)};
+ const errors=[];page.on('pageerror',err=>errors.push(err.message));
+ try{
+ await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
+ verify('Каталог содержит три занятия',await page.locator('article').count()===3);
+ await page.screenshot({path:path.join(shots,'catalog.png')});
+ await page.selectOption('#tech','Гончарный круг');
+ verify('Фильтр оставляет одну пиалу',await page.locator('article').count()===1 && await page.locator('article h2').innerText()==='Пиала на круге');
+ await page.getByText('Выбрать сеанс',{exact:true}).click();
+ verify('Заполненный сеанс заблокирован',await page.locator('#slot option').nth(1).isDisabled());
+ await page.selectOption('#count','2');
+ verify('Расчёт для двоих равен 5600 рублей',(await page.locator('#total').innerText()).replace(/\s/g,'')==='Итого5600₽');
+ await page.screenshot({path:path.join(shots,'booking.png')});
+ await page.locator('#confirm').click();
+ verify('Подтверждение сохраняет сеанс, количество и сумму',/19 декабря · 16:00/.test(await page.locator('main').innerText()) && /Участников: 2/.test(await page.locator('main').innerText()) && (await page.locator('.price').innerText()).replace(/\s/g,'')==='Итого5600₽');
+ await page.screenshot({path:path.join(shots,'receipt.png')});
+ await page.getByText('Вернуться к занятиям').click();
+ verify('Возврат сохраняет выбранную технику',await page.inputValue('#tech')==='Гончарный круг');
+ await page.selectOption('#tech','Все техники');
+ await page.getByText('Выбрать сеанс',{exact:true}).first().click();
+ await page.selectOption('#count','4');await page.selectOption('#slot','1');
+ verify('При смене сеанса на одноместный количество и сумма обновляются',await page.inputValue('#count')==='1' && (await page.innerText('#total')).replace(/\s/g,'')==='Итого2400₽');
+ await page.setViewportSize({width:360,height:800});
+ verify('Форма помещается по ширине 360 px',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.click('#back');
+ verify('Каталог помещается по ширине 360 px',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ verify('Нет ошибок JavaScript',errors.length===0);
+ fs.writeFileSync(path.join(shots,'checks.txt'),log.map((s,i)=>(i+1)+'. Пройдено — '+s).join('\n'));
+ console.log(log.join('\n'));
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});
