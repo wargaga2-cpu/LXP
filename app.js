@@ -25,7 +25,7 @@ function catalog(){
       if(filter!=='Все техники' && filter!==c.type) return;
       const card=document.createElement('article');
       card.style.setProperty('--tone',c.tone);
-      card.innerHTML='<div class="meta">'+c.type+' · '+c.duration+' мин</div><h2>'+c.title+'</h2><p>'+c.detail+'</p><p class="price">'+rub(c.price)+' / чел.</p><button class="primary">Выбрать сеанс</button>';
+      card.innerHTML='<div class="meta">'+c.type+' · '+c.duration+' мин</div><h2>'+c.title+'</h2><p>'+c.detail+'</p><p class="meta">Ближайший сеанс: '+c.slots[0][0]+'</p><p class="price">'+rub(c.price)+' / чел.</p><button class="primary">Выбрать сеанс</button>';
       card.querySelector('button').onclick=()=>{current=i;slot=0;count=1;booking()};
       grid.append(card);
     });
@@ -39,7 +39,7 @@ function booking(){
   const select=main.querySelector('#slot'), people=main.querySelector('#count');
   c.slots.forEach(([label,left],i)=>{const o=new Option(label+(left?' · свободно: '+left:' · мест нет'),i);o.disabled=!left;select.add(o)});
   select.value=slot;
-  function total(){main.querySelector('#total').textContent='Итого '+rub(c.price*count)}
+  function total(){main.querySelector('#total').textContent='Итого '+rub(c.price*count)+' ('+count+' × '+rub(c.price)+')'}
   function capacity(){people.innerHTML='';for(let n=1;n<=c.slots[slot][1];n++) people.add(new Option(n,n));people.value=count;total()}
   select.onchange=()=>{slot=Number(select.value);count=Math.min(count,c.slots[slot][1]);capacity()};
   people.onchange=()=>{count=Number(people.value);total()};
