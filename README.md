@@ -21,3 +21,9 @@
 
 ## История
 Локальная ветка main содержит исходный прототип и исправления после экспертного осмотра. Архив истории project.bundle восстанавливается командой `git clone project.bundle forma-gliny` из каталога, содержащего bundle. Публичный адрес назначается после выбора GitHub или GitLab владельцем.
+
+
+## Макет в Figma
+[Редактируемый файл](https://www.figma.com/design/quPMjlGRWJp5C06LsR0oxH?node-id=2-2) · [Запустить прототип](https://www.figma.com/proto/quPMjlGRWJp5C06LsR0oxH/Forma-gliny?page-id=0%3A1&node-id=2-2&starting-point-node-id=2%3A2)
+
+Снимки Figma находятся в evidence/figma-*.png. История связей и указатель результатов приведены в docs/Выполнение задания.md.
